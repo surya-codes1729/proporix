@@ -8,4 +8,6 @@ coverage/
 !.env.example
 .env
 .aistudio/
-uploads/students.json
+uploads/students.json.firebase/
+.firebase/
+uploads/
