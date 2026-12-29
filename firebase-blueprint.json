@@ -1,0 +1,201 @@
+{
+  "entities": {
+    "AdminMarker": {
+      "title": "Admin Marker",
+      "description": "Trusted database record granting administrative permissions to a Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Per-student private learning progress, saved courses, quiz scores, streak, and earned certificates.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "enrolledCourses": { "type": "array" },
+        "savedCourses": { "type": "array" },
+        "completedLessons": { "type": "array" },
+        "quizScores": { "type": "object" },
+        "certificates": { "type": "array" },
+        "streakDays": { "type": "integer" },
+        "lastActiveDate": { "type": "string", "maxLength": 32 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "enrolledCourses", "savedCourses", "completedLessons", "quizScores", "certificates", "streakDays", "lastActiveDate", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Top announcement bar message managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "message": { "type": "string", "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "message", "active", "updatedAt"]
+    },
+    "Notice": {
+      "title": "Notice",
+      "description": "Official Notice Board item published by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Platform Update", "New Course", "Lab Release", "Maintenance", "Event"] },
+        "date": { "type": "string", "maxLength": 32 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "important": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "date", "description", "important", "published", "authorId", "updatedAt"]
+    },
+    "CourseRecord": {
+      "title": "Course Record",
+      "description": "Admin-managed course entry stored in Firestore to extend or override catalog entries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "track": { "type": "string", "enum": ["Programming", "Artificial Intelligence", "Hardware & Electronics", "Robotics & Automation", "Cloud & Data"] },
+        "difficulty": { "type": "string", "enum": ["Beginner", "Intermediate", "Advanced"] },
+        "duration": { "type": "string", "maxLength": 48 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "outcomes": { "type": "array" },
+        "projectTitle": { "type": "string", "maxLength": 160 },
+        "projectSummary": { "type": "string", "maxLength": 600 },
+        "lessons": { "type": "array", "description": "Optional bounded list of course lessons (max 25)." },
+        "quiz": { "type": "array", "description": "Optional bounded list of course quiz questions (max 20)." },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "track", "difficulty", "duration", "description", "outcomes", "projectTitle", "projectSummary", "published", "updatedAt"]
+    },
+    "HardwareRecord": {
+      "title": "Hardware Record",
+      "description": "Admin-managed hardware encyclopedia component guide.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Microcontrollers", "Sensors", "Computing", "Actuators", "PCB & Passives", "Robotics"] },
+        "summary": { "type": "string", "maxLength": 400 },
+        "whatItDoes": { "type": "string", "maxLength": 1000 },
+        "howItWorks": { "type": "string", "maxLength": 1200 },
+        "manufacturing": { "type": "string", "maxLength": 1000 },
+        "learningNotes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "category", "summary", "whatItDoes", "howItWorks", "manufacturing", "learningNotes", "updatedAt"]
+    },
+    "MediaResource": {
+      "title": "Media Resource",
+      "description": "Study material, PDF note, diagram, video lesson, or study guide managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "type": { "type": "string", "enum": ["PDF Notes", "Diagram", "Video Lesson", "Study Guide", "Image"] },
+        "track": { "type": "string", "enum": ["Programming", "Artificial Intelligence", "Hardware & Electronics", "Robotics & Automation", "Cloud & Data"] },
+        "description": { "type": "string", "maxLength": 800 },
+        "downloadUrl": { "type": "string", "maxLength": 500 },
+        "durationOrSize": { "type": "string", "maxLength": 48 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "type", "track", "description", "downloadUrl", "durationOrSize", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "Support Ticket",
+      "description": "Help Desk ticket submitted by a learner or visitor.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Course Question", "Compiler Question", "Account Help", "Certificate Help", "Study Material Request", "Feedback"] },
+        "subject": { "type": "string", "maxLength": 180 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["Open", "In Review", "Resolved"] },
+        "adminReply": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "email", "category", "subject", "message", "status", "adminReply", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "Newsletter Subscriber",
+      "description": "Email address subscribed to PROPORIX updates (admin readable only).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "language": { "type": "string", "enum": ["en", "bn", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "language", "createdAt"]
+    },
+    "AuthorizedAdmin": {
+      "title": "Authorized Admin",
+      "description": "Registered administrator Gmail record granting PROPORIX admin workspace access.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "name": { "type": "string", "maxLength": 100 },
+        "role": { "type": "string", "enum": ["owner", "co-owner", "admin"] },
+        "addedBy": { "type": "string", "format": "email", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "role", "addedBy", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Database-backed admin authorization markers."
+    },
+    "/authorizedAdmins/{emailKey}": {
+      "schema": { "$ref": "#/entities/AuthorizedAdmin" },
+      "description": "Email-keyed admin allowlist records registered by existing administrators."
+    },
+    "/userProgress/{userId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "Private student learning progress keyed by Firebase Auth UID."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Global announcement bar items readable by all, writable by admins."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/Notice" },
+      "description": "Official Notice Board items readable when published, managed by admins."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/CourseRecord" },
+      "description": "Admin-managed course records extending the core academy curriculum."
+    },
+    "/hardware/{componentId}": {
+      "schema": { "$ref": "#/entities/HardwareRecord" },
+      "description": "Admin-managed hardware encyclopedia entries."
+    },
+    "/library/{resourceId}": {
+      "schema": { "$ref": "#/entities/MediaResource" },
+      "description": "Study materials and media resources."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Help Desk support tickets scoped to owner or admin."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscription records (create allowed, read/delete admin only)."
+    }
+  }
+}

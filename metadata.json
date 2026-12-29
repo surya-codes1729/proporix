@@ -1,0 +1,6 @@
+{
+  "name": "LOOPER",
+  "description": "Global Digital Skills & Technology Academy — Learn programming, AI, hardware engineering, robotics, and cloud computing through free interactive courses, online compiler labs, and AI tutoring.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

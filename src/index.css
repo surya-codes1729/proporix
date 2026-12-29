@@ -1,0 +1,442 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-navy-950: #071022;
+  --color-navy-900: #0b1528;
+  --color-navy-800: #13223e;
+  --color-royal-600: #1d4ed8;
+  --color-royal-700: #1e40af;
+  --color-royal-500: #2563eb;
+  --color-royal-50: #eff6ff;
+  --color-brand-blue: #1d4ed8;
+  --color-brand-green: #059669;
+  --color-brand-red: #dc2626;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+body {
+  background-color: #ffffff;
+  color: #0f172a;
+  overflow-x: hidden;
+}
+
+/* Subtle architectural square grid behind homepage hero */
+.hero-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(29, 78, 216, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 150, 105, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Animated Blue / Green / Red brand accent stripe */
+@keyframes looperGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.tri-accent-bar {
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #1d4ed8 0%,
+    #059669 25%,
+    #dc2626 50%,
+    #059669 75%,
+    #1d4ed8 100%
+  );
+  background-size: 200% 100%;
+  animation: looperGradientFlow 8s linear infinite;
+}
+
+/* Tabular figures for metrics, counts, and tables */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Balance display headlines to prevent single-word orphans */
+.text-balance {
+  text-wrap: balance;
+}
+
+/* ---- Platform Motion & Entrance Choreography ---- */
+@keyframes looperFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes looperFadeLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes looperFadeRight {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes looperZoomIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes looperPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes looperScaleIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes looperGentleFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes looperOrbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.06);
+  }
+}
+
+@keyframes looperOrbDriftAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) scale(1.08);
+  }
+}
+
+@keyframes looperRobotFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes looperRobotWave {
+  0%, 60%, 100% {
+    transform: rotate(0deg);
+  }
+  70% {
+    transform: rotate(-18deg);
+  }
+  80% {
+    transform: rotate(10deg);
+  }
+  90% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes looperRobotBlink {
+  0%, 44%, 48%, 100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes looperAntennaGlow {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes looperTypingBar {
+  0%, 100% {
+    transform: scaleY(0.45);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes looperBtnShine {
+  from {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.animate-fade-up {
+  animation: looperFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-left {
+  animation: looperFadeLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-right {
+  animation: looperFadeRight 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-zoom-in {
+  animation: looperZoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-delay-1 {
+  animation-delay: 80ms;
+}
+
+.animate-delay-2 {
+  animation-delay: 160ms;
+}
+
+.animate-delay-3 {
+  animation-delay: 240ms;
+}
+
+.animate-delay-4 {
+  animation-delay: 320ms;
+}
+
+.animate-page-enter {
+  animation: looperPageEnter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-in {
+  animation: looperScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.float-gentle {
+  animation: looperGentleFloat 5.5s ease-in-out infinite;
+}
+
+.orb-drift-a {
+  animation: looperOrbDrift 11s ease-in-out infinite;
+}
+
+.orb-drift-b {
+  animation: looperOrbDriftAlt 13s ease-in-out infinite;
+}
+
+/* Scroll reveal helper states */
+.reveal-hidden {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-hidden[data-direction="left"] {
+  transform: translate3d(26px, 0, 0);
+}
+
+.reveal-hidden[data-direction="right"] {
+  transform: translate3d(-26px, 0, 0);
+}
+
+.reveal-hidden[data-direction="zoom"] {
+  transform: scale(0.95);
+}
+
+.reveal-visible {
+  opacity: 1 !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
+}
+
+/* Card hover lift & smooth micro-shadow */
+.card-lift {
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease;
+}
+
+.card-lift:hover {
+  transform: translate3d(0, -5px, 0);
+  box-shadow: 0 14px 28px -12px rgba(11, 21, 40, 0.16);
+}
+
+/* Shine sweep on CTA buttons */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-20deg);
+  pointer-events: none;
+}
+
+.btn-shine:hover::after {
+  animation: looperBtnShine 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Smooth logo micro-interaction */
+.logo-hover-pop {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.logo-hover-pop:hover {
+  transform: scale(1.04);
+}
+
+/* Floating Ask PROPORIX AI Robot animations */
+.robot-float {
+  animation: looperRobotFloat 2.8s ease-in-out infinite;
+}
+
+.robot-wave-arm {
+  transform-box: fill-box;
+  transform-origin: 85% 80%;
+  animation: looperRobotWave 3.2s ease-in-out infinite;
+}
+
+.robot-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: looperRobotBlink 4.2s ease-in-out infinite;
+}
+
+.robot-antenna-tip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: looperAntennaGlow 1.8s ease-in-out infinite;
+}
+
+.robot-antenna-fast {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: looperAntennaGlow 0.7s ease-in-out infinite;
+}
+
+.robot-bar-1,
+.robot-bar-2,
+.robot-bar-3 {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.robot-bar-1 {
+  animation: looperTypingBar 0.75s ease-in-out infinite;
+}
+
+.robot-bar-2 {
+  animation: looperTypingBar 0.75s ease-in-out 0.15s infinite;
+}
+
+.robot-bar-3 {
+  animation: looperTypingBar 0.75s ease-in-out 0.3s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tri-accent-bar,
+  .animate-fade-up,
+  .animate-fade-left,
+  .animate-fade-right,
+  .animate-zoom-in,
+  .animate-page-enter,
+  .animate-scale-in,
+  .float-gentle,
+  .orb-drift-a,
+  .orb-drift-b,
+  .robot-float,
+  .robot-wave-arm,
+  .robot-eye,
+  .robot-antenna-tip,
+  .robot-antenna-fast,
+  .robot-bar-1,
+  .robot-bar-2,
+  .robot-bar-3,
+  .btn-shine:hover::after {
+    animation: none !important;
+  }
+  .reveal-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .card-lift,
+  .logo-hover-pop {
+    transition: none;
+  }
+  .card-lift:hover,
+  .logo-hover-pop:hover {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
