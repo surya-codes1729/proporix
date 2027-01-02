@@ -11,6 +11,7 @@ import { useApp } from '../context/AppContext';
 import { COMPILER_STARTERS } from '../data/platformData';
 import { CompilerLanguage } from '../types';
 import { SectionMediaGallery } from '../components/SectionMediaGallery';
+import { apiFetch } from '../lib/api';
 
 const LANG_KEYS: CompilerLanguage[] = [
   'python',
@@ -280,7 +281,7 @@ export function CompilerPage() {
     const controller = new AbortController();
     abortRef.current = controller;
 
-    const res = await fetch('/api/compile', {
+    const res = await apiFetch('/api/compile', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ language: lang, code, stdin }),

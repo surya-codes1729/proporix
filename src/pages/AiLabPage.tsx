@@ -17,6 +17,7 @@ import { useApp } from '../context/AppContext';
 import { Pcm24kPlayer, startMicCapture16k, MicCaptureHandle } from '../lib/pcmAudio';
 import { Hardware3DLab } from '../components/Hardware3DLab';
 import { SectionMediaGallery } from '../components/SectionMediaGallery';
+import { apiFetch } from '../lib/api';
 
 type LabTab = 'voice' | 'translate' | 'search' | 'docs' | 'decisions' | 'match' | '3d';
 

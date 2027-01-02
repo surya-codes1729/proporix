@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { MessageSquareHeart, Star } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { FeedbackCategory, FeedbackItem, Language } from '../types';
+import { apiFetch } from '../lib/api';
 
 const FEEDBACK_CATEGORIES: FeedbackCategory[] = [
   'Course Quality',
@@ -126,7 +127,7 @@ export function FeedbackSection({
   const [feedbackMsg, setFeedbackMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   useEffect(() => {
-    fetch('/api/feedback')
+    apiFetch('/api/feedback')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { items?: FeedbackItem[]; total?: number; averageRating?: number } | null) => {
         if (!data) return;
@@ -149,7 +150,7 @@ export function FeedbackSection({
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/feedback', {
+      const res = await apiFetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

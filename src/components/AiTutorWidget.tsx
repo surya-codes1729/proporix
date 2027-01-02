@@ -13,6 +13,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { Language } from '../types';
 import { LooperRobot } from './LooperRobot';
+import { apiFetch } from '../lib/api';
 
 interface CitationSource {
   url: string;
@@ -416,12 +417,12 @@ export function AiTutorWidget() {
         for (const item of filesToSend) {
           formData.append('files', item.file, item.name);
         }
-        res = await fetch('/api/tutor', {
+        res = await apiFetch('/api/tutor', {
           method: 'POST',
           body: formData,
         });
       } else {
-        res = await fetch('/api/tutor', {
+        res = await apiFetch('/api/tutor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

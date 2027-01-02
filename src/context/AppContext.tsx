@@ -23,6 +23,7 @@ import {
 } from '../firebase';
 import { INITIAL_COURSES } from '../data/courses';
 import { INITIAL_HARDWARE } from '../data/hardware';
+import { apiFetch } from '../lib/api';
 import {
   DEFAULT_ANNOUNCEMENT,
   INITIAL_LIBRARY_ITEMS,
@@ -353,7 +354,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Check server configuration once on mount
   useEffect(() => {
-    fetch('/api/health')
+    apiFetch('/api/health')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { aiConfigured?: boolean; codeExecConfigured?: boolean; contactEmail?: string } | null) => {
         if (!data) return;
@@ -365,7 +366,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         // Leave safe defaults
       });
 
-    fetch('/api/admin/auth-status')
+    apiFetch('/api/admin/auth-status')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { mode?: 'env' | 'claimed' | 'setup_required' } | null) => {
         if (data?.mode) setAdminAuthMode(data.mode);
@@ -374,7 +375,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setAdminAuthMode('unknown');
       });
 
-    fetch('/api/uploads')
+    apiFetch('/api/uploads')
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { items?: SectionUploadItem[] } | null) => {
         if (Array.isArray(data?.items)) setSectionUploads(data.items);
@@ -384,7 +385,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       });
 
     // Load server-persisted CMS overrides so all visitors see admin updates across devices
-    fetch('/api/cms')
+    apiFetch('/api/cms')
       .then((res) => (res.ok ? res.json() : null))
       .then((cms: CmsOverrides | null) => {
         if (!cms) return;
@@ -444,7 +445,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const localTickets = loadJson<SupportTicket[]>(STORAGE_TICKETS_KEY, []);
     if (localTickets.length > 0) {
       const ids = localTickets.slice(0, 25).map((t) => encodeURIComponent(t.id)).join(',');
-      fetch(`/api/tickets/lookup?ids=${ids}`)
+      apiFetch(`/api/tickets/lookup?ids=${ids}`)
         .then((res) => (res.ok ? res.json() : null))
         .then((data: { items?: Array<{ id: string; status: SupportTicket['status']; adminReply: string; updatedAt: string }> } | null) => {
           if (!data?.items?.length) return;
@@ -755,7 +756,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           updatedAt: serverTimestamp(),
         }).catch((err) => handleFirestoreError(err, OperationType.WRITE, path));
       } else if (studentAuthToken) {
-        void fetch('/api/student/progress', {
+        void apiFetch('/api/student/progress', {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -967,7 +968,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return { ok: false, error: 'Please enter a valid email address.' };
     }
     try {
-      const res = await fetch('/api/student/login', {
+      const res = await apiFetch('/api/student/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: cleanName, email: cleanEmail }),
@@ -1016,7 +1017,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Please enter the Admin Authorization ID.' };
       }
       try {
-        const res = await fetch('/api/admin/verify-id', {
+        const res = await apiFetch('/api/admin/verify-id', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: cleanName, email: cleanEmail, authorizationId: trimmed }),
@@ -1060,7 +1061,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Authorization ID must be at least 6 characters.' };
       }
       try {
-        const res = await fetch('/api/admin/setup-id', {
+        const res = await apiFetch('/api/admin/setup-id', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: cleanName, email: cleanEmail, authorizationId: trimmed }),
@@ -1091,7 +1092,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const fetchAuthorizedAdmins = useCallback(async (): Promise<AuthorizedAdminRecord[] | null> => {
     if (!adminAuthToken) return null;
     try {
-      const res = await fetch('/api/admin/admins', {
+      const res = await apiFetch('/api/admin/admins', {
         headers: { Authorization: `Bearer ${adminAuthToken}` },
       });
       if (res.status === 401) {
@@ -1118,7 +1119,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const cleanName = name.trim();
       const cleanEmail = email.trim().toLowerCase();
       try {
-        const res = await fetch('/api/admin/admins', {
+        const res = await apiFetch('/api/admin/admins', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1169,7 +1170,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       const cleanEmail = email.trim().toLowerCase();
       try {
-        const res = await fetch(`/api/admin/admins/${encodeURIComponent(cleanEmail)}`, {
+        const res = await apiFetch(`/api/admin/admins/${encodeURIComponent(cleanEmail)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         });
@@ -1224,7 +1225,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const local = loadJson<LocalAdminOverrides>(STORAGE_ADMIN_OVERRIDES_KEY, {});
       localStorage.setItem(STORAGE_ADMIN_OVERRIDES_KEY, JSON.stringify({ ...local, announcement: item }));
       if (adminAuthToken) {
-        await fetch('/api/admin/cms/announcement', {
+        await apiFetch('/api/admin/cms/announcement', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuthToken}` },
           body: JSON.stringify(item),
@@ -1258,7 +1259,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch('/api/admin/cms/notices', {
+        await apiFetch('/api/admin/cms/notices', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuthToken}` },
           body: JSON.stringify(normalized),
@@ -1295,7 +1296,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch(`/api/admin/cms/notices/${encodeURIComponent(id)}`, {
+        await apiFetch(`/api/admin/cms/notices/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         }).catch(() => undefined);
@@ -1346,7 +1347,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch('/api/admin/cms/courses', {
+        await apiFetch('/api/admin/cms/courses', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuthToken}` },
           body: JSON.stringify(newCourse),
@@ -1392,7 +1393,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch(`/api/admin/cms/courses/${encodeURIComponent(id)}`, {
+        await apiFetch(`/api/admin/cms/courses/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         }).catch(() => undefined);
@@ -1419,7 +1420,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch('/api/admin/cms/library', {
+        await apiFetch('/api/admin/cms/library', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuthToken}` },
           body: JSON.stringify(normalized),
@@ -1454,7 +1455,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch(`/api/admin/cms/library/${encodeURIComponent(id)}`, {
+        await apiFetch(`/api/admin/cms/library/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         }).catch(() => undefined);
@@ -1487,7 +1488,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch('/api/admin/cms/hardware', {
+        await apiFetch('/api/admin/cms/hardware', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuthToken}` },
           body: JSON.stringify(normalized),
@@ -1529,7 +1530,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       if (adminAuthToken) {
-        await fetch(`/api/admin/cms/hardware/${encodeURIComponent(id)}`, {
+        await apiFetch(`/api/admin/cms/hardware/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         }).catch(() => undefined);
@@ -1574,7 +1575,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       // Always persist to server so Admin Workspace sees guest AND signed-in tickets
-      await fetch('/api/tickets', {
+      await apiFetch('/api/tickets', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(ticket),
@@ -1612,7 +1613,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
       setTickets((prev) => prev.map((t) => (t.id === ticket.id ? updated : t)));
       if (adminAuthToken) {
-        await fetch(`/api/admin/tickets/${encodeURIComponent(ticket.id)}`, {
+        await apiFetch(`/api/admin/tickets/${encodeURIComponent(ticket.id)}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${adminAuthToken}` },
           body: JSON.stringify({ status, adminReply: updated.adminReply }),
@@ -1641,7 +1642,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (id: string) => {
       setTickets((prev) => prev.filter((t) => t.id !== id));
       if (adminAuthToken) {
-        await fetch(`/api/tickets/${encodeURIComponent(id)}`, {
+        await apiFetch(`/api/tickets/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         }).catch(() => undefined);
@@ -1660,7 +1661,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const fetchAdminTickets = useCallback(async (): Promise<SupportTicket[] | null> => {
     if (!adminAuthToken) return null;
     try {
-      const res = await fetch('/api/admin/tickets', {
+      const res = await apiFetch('/api/admin/tickets', {
         headers: { Authorization: `Bearer ${adminAuthToken}` },
       });
       if (res.status === 401) {
@@ -1678,7 +1679,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const fetchAdminNewsletter = useCallback(async (): Promise<NewsletterSubscriber[] | null> => {
     if (!adminAuthToken) return null;
     try {
-      const res = await fetch('/api/admin/newsletter', {
+      const res = await apiFetch('/api/admin/newsletter', {
         headers: { Authorization: `Bearer ${adminAuthToken}` },
       });
       if (res.status === 401) {
@@ -1699,7 +1700,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Please unlock Admin Workspace first.' };
       }
       try {
-        const res = await fetch(`/api/newsletter/${encodeURIComponent(id)}`, {
+        const res = await apiFetch(`/api/newsletter/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         });
@@ -1724,7 +1725,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, message: 'Please enter a valid email address.' };
       }
       try {
-        const res = await fetch('/api/newsletter', {
+        const res = await apiFetch('/api/newsletter', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, language }),
@@ -1753,7 +1754,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const refreshSectionUploads = useCallback(async () => {
     try {
-      const res = await fetch('/api/uploads');
+      const res = await apiFetch('/api/uploads');
       if (!res.ok) return;
       const data = (await res.json()) as { items?: SectionUploadItem[] };
       if (Array.isArray(data.items)) setSectionUploads(data.items);
@@ -1781,7 +1782,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (input.description) fd.append('description', input.description);
 
       try {
-        const res = await fetch('/api/uploads', {
+        const res = await apiFetch('/api/uploads', {
           method: 'POST',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
           body: fd,
@@ -1817,7 +1818,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       fd.append('email', key);
       fd.append('file', file);
       try {
-        const res = await fetch('/api/admin/cms/leadership-photo/upload', {
+        const res = await apiFetch('/api/admin/cms/leadership-photo/upload', {
           method: 'POST',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
           body: fd,
@@ -1857,7 +1858,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       const key = email.trim().toLowerCase();
       try {
-        const res = await fetch(`/api/admin/cms/leadership-photo?email=${encodeURIComponent(key)}`, {
+        const res = await apiFetch(`/api/admin/cms/leadership-photo?email=${encodeURIComponent(key)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         });
@@ -1896,7 +1897,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Please unlock Admin Workspace with your Authorization ID first.' };
       }
       try {
-        const res = await fetch(`/api/uploads/${encodeURIComponent(id)}`, {
+        const res = await apiFetch(`/api/uploads/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         });
@@ -1920,7 +1921,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const fetchAdminFeedback = useCallback(async () => {
     if (!adminAuthToken) return null;
     try {
-      const res = await fetch('/api/admin/feedback', {
+      const res = await apiFetch('/api/admin/feedback', {
         headers: { Authorization: `Bearer ${adminAuthToken}` },
       });
       if (res.status === 401) {
@@ -1940,7 +1941,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: 'Please unlock Admin Workspace first.' };
       }
       try {
-        const res = await fetch(`/api/feedback/${encodeURIComponent(id)}`, {
+        const res = await apiFetch(`/api/feedback/${encodeURIComponent(id)}`, {
           method: 'DELETE',
           headers: { Authorization: `Bearer ${adminAuthToken}` },
         });
